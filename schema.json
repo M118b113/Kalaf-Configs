@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/M118b113/Kalaf-Configs/blob/main/schema.json",
+  "title": "Kalaf Booster config feed",
+  "type": "object",
+  "required": ["schema_version", "updated_at", "configs"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "configs": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "oneOf": [
+          { "type": "string", "minLength": 8, "maxLength": 16384 },
+          {
+            "type": "object",
+            "required": ["uri"],
+            "properties": {
+              "uri": { "type": "string", "minLength": 8, "maxLength": 16384 },
+              "name": { "type": "string", "maxLength": 80 },
+              "region": { "type": "string", "maxLength": 40 }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}
