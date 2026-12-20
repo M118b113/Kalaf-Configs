@@ -1,38 +1,46 @@
 name: Sync public Eitaa config feed
+
 on:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-public-eitaa-config-feed
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 5
     steps:
-      - name: Checkout repository
+      - name: Checkout main
         uses: actions/checkout@v4
         with:
           ref: main
-
+          persist-credentials: true
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Run sync script
+      - name: Check sync script syntax
+        run: node --check scripts/sync-eitaa.mjs
+      - name: Import visible public Eitaa configs
         run: node scripts/sync-eitaa.mjs
-
-      - name: Commit and push if changed
+      - name: Validate config feed
+        run: node scripts/validate-configs.mjs
+      - name: Commit updated feed
+        shell: bash
         run: |
-          if [ -n "$(git status --porcelain configs.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add configs.json
-            git commit -m "Sync public configs from Eitaa channel"
-            git push origin HEAD:main
-          else
-            echo "No changes to commit"
+          if git diff --quiet -- configs.json; then
+            echo "No config changes; nothing to commit."
+            exit 0
           fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add configs.json
+          git commit -m "Sync public configs from Eitaa channel"
+          git push origin HEAD:main
