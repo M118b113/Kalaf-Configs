@@ -3,14 +3,18 @@ name: Validate config feed
 on:
   push:
     paths:
- - 'configs.json'
- - 'scripts/validate-configs.mjs'
- - '.github/workflows/validate-configs.yml'
+      - 'configs.json'
+      - 'scripts/validate-configs.mjs'
+      - 'scripts/sync-eitaa.mjs'
+      - '.github/workflows/validate-configs.yml'
+      - '.github/workflows/sync-eitaa.yml'
   pull_request:
     paths:
- - 'configs.json'
- - 'scripts/validate-configs.mjs'
- - '.github/workflows/validate-configs.yml'
+      - 'configs.json'
+      - 'scripts/validate-configs.mjs'
+      - 'scripts/sync-eitaa.mjs'
+      - '.github/workflows/validate-configs.yml'
+      - '.github/workflows/sync-eitaa.yml'
 
 permissions:
   contents: read
@@ -19,8 +23,11 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
- - uses: actions/checkout@v4
- - uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
- - run: node scripts/validate-configs.mjs
+      - name: Validate config feed
+        run: node scripts/validate-configs.mjs
+      - name: Check sync script syntax
+        run: node --check scripts/sync-eitaa.mjs
