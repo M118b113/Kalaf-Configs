@@ -4,7 +4,7 @@
 
 ## فایل اصلی
 - فایل: [`configs.json`](./configs.json)
-- نشانی دریافت مستقیم: `https://raw.githubusercontent.com/M118b113/Kalaf-Configs/main/configs.json` (replace OWNER_PLACEHOLDER with the actual signed-in owner)
+- نشانی دریافت مستقیم: `https://raw.githubusercontent.com/M118b113/Kalaf-Configs/main/configs.json`
 - نسخه قالب: `1`
 - فاصله به‌روزرسانی برنامه: حداکثر هر ۲۴ ساعت
 - سقف تعداد کانفیگ در هر دریافت: `500`
