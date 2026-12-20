@@ -4,7 +4,7 @@ Public configuration feed for the Kalaf Booster Android app.
 
 ## Feed
 - Canonical file: [`configs.json`](./configs.json)
-- Raw feed URL: `https://raw.githubusercontent.com/M118b113/Kalaf-Configs/main/configs.json` (replace OWNER_PLACEHOLDER with the actual signed-in owner)
+- Raw feed URL: `https://raw.githubusercontent.com/M118b113/Kalaf-Configs/main/configs.json`
 - Schema version: `1`
 - Client refresh interval: up to 24 hours
 - Maximum accepted entries per feed: `500`
