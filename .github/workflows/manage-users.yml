@@ -1,0 +1,74 @@
+name: Manage Kalaf users
+
+on:
+  workflow_dispatch:
+    inputs:
+      user_id:
+        description: "User ID from the app (format: KLF-XXXX-XXXX-XXXX-XXXX)"
+        required: true
+        type: string
+      action:
+        description: "Choose the access change"
+        required: true
+        type: choice
+        options:
+          - activate
+          - deactivate
+          - ban
+          - remove
+      note:
+        description: "Optional short reason (public in users.json; do not enter personal data)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: manage-kalaf-users
+  cancel-in-progress: false
+
+jobs:
+  manage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Allow repository owner only
+        env:
+          ACTOR: ${{ github.actor }}
+        run: |
+          if [ "$ACTOR" != "M118b113" ]; then
+            echo "::error::Only repository owner M118b113 may manage Kalaf users."
+            exit 1
+          fi
+
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Update user access
+        env:
+          USER_ID: ${{ inputs.user_id }}
+          ACTION: ${{ inputs.action }}
+          NOTE: ${{ inputs.note }}
+          ACTOR: ${{ github.actor }}
+        run: node scripts/manage-user.mjs
+
+      - name: Commit users.json
+        shell: bash
+        run: |
+          if git diff --quiet -- users.json; then
+            echo "No user changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add users.json
+          git commit -m "Manage Kalaf user access"
+          git push origin HEAD:main
