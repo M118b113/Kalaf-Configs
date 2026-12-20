@@ -1,8 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const ROOT = process.cwd();
-const USERS_PATH = resolve(ROOT, 'users.json');
+const USERS_PATH = resolve(process.cwd(), 'users.json');
 const USER_ID_PATTERN = /^KLF-(?:[0-9A-F]{4}-){3}[0-9A-F]{4}$/;
 const ALLOWED_ACTIONS = new Set(['activate', 'deactivate', 'ban', 'remove']);
 
@@ -44,7 +43,7 @@ async function main() {
   const now = new Date().toISOString();
 
   if (action === 'remove') {
-    if (index >= 0) throw new Error('This user ID does not exist in users.json.');
+    if (index === -1) throw new Error('This user ID does not exist in users.json.');
     users.splice(index, 1);
   } else {
     const status = action === 'activate' ? 'active' : action === 'deactivate' ? 'inactive' : 'banned';
